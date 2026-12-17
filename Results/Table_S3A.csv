@@ -1,0 +1,7 @@
+"Task","Feature set","AUROC, mean","AUROC, SD","AUROC, 2.5th percentile","AUROC, 97.5th percentile","Average precision","Brier score","Sensitivity at 0.5","Specificity at 0.5"
+"Prediction","Microbial profiles","0.834","0.044","0.747","0.885","0.712","0.188","",""
+"Prediction","Clinical variables","0.749","0.031","0.696","0.801","0.633","0.192","",""
+"Prediction","Microbial + clinical","0.864","0.041","0.788","0.917","0.767","0.182","",""
+"Diagnosis","Microbial profiles","0.707","0.033","0.645","0.761","0.866","0.165","0.999","0.126"
+"Diagnosis","Clinical variables","0.454","0.049","0.353","0.527","0.718","0.199","1.000","0.000"
+"Diagnosis","Microbial + clinical","0.699","0.030","0.641","0.731","0.857","0.165","1.000","0.115"

@@ -1,0 +1,4 @@
+control,reads_passing_qc,reads_passing_qc_percent_of_raw,host_percent_of_assigned_reads,microbial_species_detected
+OENC_jk_16,40,0.08,100,none
+OENC_jk_20,31,0.23,100,none
+NC_JK_28,1289,3.68,86.7,Pseudomonas_E fluorescens_AN

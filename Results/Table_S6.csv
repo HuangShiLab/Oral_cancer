@@ -1,0 +1,4 @@
+"Control","Reads passing quality control, n","Reads passing quality control, % of raw reads","Host reads, % of assigned reads","Microbial species detected"
+"OENC_jk_16",40,0.08,100,"none"
+"OENC_jk_20",31,0.23,100,"none"
+"NC_JK_28",1289,3.68,86.7,"Pseudomonas_E fluorescens_AN"

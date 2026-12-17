@@ -1,0 +1,6 @@
+"Task","Comparison","Difference in AUROC","95% CI, lower","95% CI, upper","DeLong P < 0.05 (% of repeats)","Difference in Brier score","95% CI, lower, Brier","95% CI, upper, Brier"
+"Prediction","combined - clinical","0.115","-0.077","0.302","20","-0.010","-0.061","0.037"
+"Prediction","combined - microbial","0.030","-0.038","0.099","10","-0.006","-0.016","0.006"
+"Prediction","microbial - clinical","0.085","-0.129","0.295","0","-0.004","-0.061","0.047"
+"Diagnosis","combined - microbial","-0.007","-0.067","0.059","0","","",""
+"Diagnosis","microbial - clinical","0.251","0.044","0.471","","","",""
