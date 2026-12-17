@@ -26,13 +26,12 @@ theme_fig <- theme_classic(base_size = 7) +
         plot.title = element_text(size = 7.5, face = "bold", hjust = 0), plot.margin = margin(5.5, 2, 2, 2, "mm"),
         plot.tag = element_text(size = 10, face = "bold"), plot.tag.position = c(0, 1), plot.background = element_blank())
 
-GROUP_LABELS <- c("OPMD-OPMD" = "OPMD\u2013OPMD", "OPMD-OSCC" = "OPMD\u2013OSCC")
 meta <- load_metadata()
 X <- load_profiles(meta)$X
 div <- cbind(meta, diversity_indices(X))
 div$biopsy <- rownames(meta)
 div$x <- match(paste(div$patient_group, div$timepoint), CATEGORY_LEVELS)
-div$patient_group <- factor(div$patient_group, levels = names(GROUP_LABELS), labels = GROUP_LABELS)
+div$patient_group <- factor(div$patient_group, levels = GROUP_LEVELS)
 div$biopsy_type <- factor(div$biopsy_type, levels = c("OPMD", "OSCC"))
 stopifnot(!anyNA(div), !anyDuplicated(div$biopsy), identical(as.integer(table(div$x)), c(30L, 35L, 17L, 29L, 24L)))
 
@@ -42,7 +41,7 @@ stopifnot(!anyNA(div), !anyDuplicated(div$biopsy), identical(as.integer(table(di
 boxplot_diversity <- function(d, yvar, ylab, with_n = TRUE) {
   n_cat <- table(factor(d$x, levels = seq_along(CATEGORY_LEVELS)))
   x_labs <- sprintf("%s\n(n = %d)", sub(".* ", "", CATEGORY_LEVELS), as.integer(n_cat))
-  pads <- rbind(c(left = 0.5, right = 0.9), c(left = 0.9, right = 0.5)); rownames(pads) <- unname(GROUP_LABELS)
+  pads <- rbind(c(left = 0.5, right = 0.9), c(left = 0.9, right = 0.5)); rownames(pads) <- GROUP_LEVELS
   gk <- as.character(d$patient_group)
   d$xmin <- unname(ave(d$x, gk, FUN = min) - pads[gk, "left"]); d$xmax <- unname(ave(d$x, gk, FUN = max) + pads[gk, "right"])
   stopifnot(!anyNA(d$xmin), !anyNA(d$xmax))
@@ -54,7 +53,8 @@ boxplot_diversity <- function(d, yvar, ylab, with_n = TRUE) {
     scale_fill_manual(values = alpha(COL_TYPE, 0.22), guide = "none") + scale_colour_manual(values = COL_TYPE, guide = "none") +
     scale_x_continuous(breaks = seq_along(CATEGORY_LEVELS), labels = if (with_n) x_labs else sub("\n.*$", "", x_labs), expand = expansion(0)) +
     scale_y_continuous(breaks = scales::breaks_pretty(), expand = expansion(0)) +
-    facet_grid(. ~ patient_group, scales = "free_x", space = "free_x") +
+    facet_grid(. ~ patient_group, scales = "free_x", space = "free_x",
+               labeller = labeller(patient_group = pdf_hyphen)) +
     labs(x = NULL, y = ylab) +
     theme_fig + theme(axis.ticks.x = element_blank(), strip.background = element_blank(),
                       strip.text = element_text(size = 7.5, face = "bold", hjust = 0, margin = margin(t = 0.6, b = 0.8)), panel.spacing = unit(3, "mm"))
@@ -75,11 +75,13 @@ pB <- ggplot(ord, aes(PC1, PC2)) +
   geom_segment(data = seg, aes(x = x, y = y, xend = xend, yend = yend), colour = "grey75", linewidth = 0.25) +
   geom_point(aes(colour = biopsy_type, shape = patient_group), size = 1.5, stroke = 0.6) +
   scale_colour_manual(values = COL_TYPE, name = "Diagnosis") +
-  scale_shape_manual(values = c("OPMD\u2013OPMD" = 16, "OPMD\u2013OSCC" = 17), name = "Patient group") +
+  scale_shape_manual(values = c("OPMD-OPMD" = 16, "OPMD-OSCC" = 17), labels = pdf_hyphen, name = "Patient group") +
+  guides(colour = guide_legend(order = 1), shape = guide_legend(order = 2)) +
   xy_labs + ord_xy + theme_fig
 
 fig2 <- (pA + pB + plot_layout(widths = c(1, 1.25)) + plot_annotation(tag_levels = "A")) & theme(legend.position = "right")
 
-grDevices::cairo_pdf(output, width = 190 / 25.4, height = 90 / 25.4)
+grDevices::pdf(output, width = 190 / 25.4, height = 90 / 25.4,
+               encoding = "WinAnsi.enc", useDingbats = FALSE)
 tryCatch(print(fig2), finally = grDevices::dev.off())
 message("Saved ", output)

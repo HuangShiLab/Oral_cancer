@@ -9,6 +9,8 @@ NREP <- 20                 # repeats of five-fold cross-validation
 NBOOT <- 1000              # bootstrap resamples per repeat
 M_MIC <- "Microbial profiles"; M_CLIN <- "Clinical variables"; M_COM <- "Microbial + clinical"
 GROUP_LEVELS <- c("OPMD-OPMD", "OPMD-OSCC")                      # later OSCC at the site of the OPMD: second level
+# For text labels only: R's PDF device draws 0x2D as minus and 0xAD as hyphen.
+pdf_hyphen <- function(x) chartr("-", "\u00ad", x)
 TYPE_LEVELS <- c("OPMD", "OSCC")                                 # histology of the biopsy
 CATEGORY_LEVELS <- c("OPMD-OPMD T0", "OPMD-OPMD T1", "OPMD-OSCC T0", "OPMD-OSCC T1", "OPMD-OSCC T2")
 # the three comparisons of species between OSCC and OPMD biopsies (labels of the species-level tables)

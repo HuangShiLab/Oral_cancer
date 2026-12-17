@@ -80,9 +80,11 @@ p3C <- ggplot(repC, aes(model, AUROC, colour = model)) +
   scale_colour_manual(values = COL_MODEL[grp_levels], guide = "none") +
   scale_x_discrete(labels = x_labs, drop = FALSE) +
   scale_y_continuous(limits = c(0.45, 1.065), breaks = seq(0.5, 1, 0.1), labels = sprintf("%.2f", seq(0.5, 1, 0.1)), expand = c(0.012, 0)) +
-  labs(x = NULL, y = "AUROC", title = "20 repeats of cross-validation") + theme_fig
+  # R's PDF Latin-1 encoding maps 0xAD to a hyphen and 0x2D to a minus sign.
+  labs(x = NULL, y = "AUROC", title = "20 repeats of cross\u00advalidation") + theme_fig
 fig4 <- (p3A | p3B | p3C) + plot_annotation(tag_levels = "A")
 
-grDevices::cairo_pdf(output, width = 190 / 25.4, height = 80 / 25.4)
+grDevices::pdf(output, width = 190 / 25.4, height = 80 / 25.4,
+               encoding = "ISOLatin1.enc", useDingbats = FALSE)
 tryCatch(print(fig4), finally = grDevices::dev.off())
 message("Saved ", output)

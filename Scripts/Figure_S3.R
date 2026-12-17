@@ -41,12 +41,13 @@ figS3 <- ggplot(s2, aes(patient_group, score)) +
   geom_hline(yintercept = 0.5, linetype = "22", colour = "grey55", linewidth = 0.3) +
   geom_boxplot(width = 0.5, linewidth = 0.35, fill = "grey90", colour = "grey25", outlier.shape = NA) +
   geom_jitter(shape = 16, size = 1, alpha = 0.6, stroke = 0, colour = "grey15", position = position_jitter(width = 0.12, seed = SEED0)) +
-  scale_x_discrete(labels = c("OPMD\u2013OPMD\n(n = 30)", "OPMD\u2013OSCC\n(n = 17)")) +
+  scale_x_discrete(labels = pdf_hyphen(c("OPMD-OPMD\n(n = 30)", "OPMD-OSCC\n(n = 17)"))) +
   scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25), expand = expansion(0)) +
   labs(x = "Patient group", y = "OSCC probability from the\ndiagnosis classifier",
-       subtitle = sprintf("AUROC for later OSCC: %.2f (%.2f\u2013%.2f)", mean(aucS), quantile(aucS, .025), quantile(aucS, .975))) +
+       subtitle = pdf_hyphen(sprintf("AUROC for later OSCC: %.2f (%.2f-%.2f)", mean(aucS), quantile(aucS, .025), quantile(aucS, .975)))) +
   theme_fig + theme(plot.subtitle = element_text(size = 7, hjust = 0), axis.ticks.x = element_blank())
 
-grDevices::cairo_pdf(output, width = 90 / 25.4, height = 75 / 25.4)
+grDevices::pdf(output, width = 90 / 25.4, height = 75 / 25.4,
+               encoding = "WinAnsi.enc", useDingbats = FALSE)
 tryCatch(print(figS3), finally = grDevices::dev.off())
 message("Saved ", output)

@@ -26,13 +26,6 @@ theme_fig <- theme_classic(base_size = 7) +
         plot.title = element_text(size = 7.5, face = "bold", hjust = 0), plot.margin = margin(5.5, 2, 2, 2, "mm"),
         plot.tag = element_text(size = 10, face = "bold"), plot.tag.position = c(0, 1), plot.background = element_blank())
 
-# ---- names: named species in italics; for unnamed genomes the genus in italics and the identifier upright -----
-math_name <- function(id) {
-  p <- strsplit(id, " ")[[1]]
-  genus <- if (grepl("^[A-Z][A-Za-z]*(_[A-Z]{1,2})?$", p[1])) paste0("italic(", p[1], ")") else p[1]
-  rest <- paste(p[-1], collapse = "~")
-  if (grepl("^sp[0-9]", rest)) paste0(genus, "~", rest) else paste0(genus, "~~italic(", rest, ")") }
-
 pad_rows <- 9L                                                   # number of oral species shown
 fc_lim <- 1.5                                                    # fold changes beyond this are drawn with the end colours
 fc_col <- function(v) scales::col_numeric(colorRamp(c("#0072B2", "#FFFFFF", "#D55E00")), domain = c(-fc_lim, fc_lim))(pmin(pmax(v, -fc_lim), fc_lim))
@@ -47,7 +40,6 @@ d <- d[order(d$generalized_logfc), ]
 stopifnot(nrow(d) == pad_rows, all(d$BH_q >= 0.05))
 d$name <- display_name(d$species)
 d$y <- pad_rows - (nrow(d) - seq_len(nrow(d)))                    # aligned to the top; highest fold change on top
-d$math <- vapply(d$name, math_name, "")
 # Mean relative abundance in percent, at the precision used in the manuscript.
 m_opmd <- 100 * signif(d$mean_low, 4)
 m_oscc <- 100 * signif(d$mean_high, 4)
@@ -66,7 +58,7 @@ fig3 <- ggplot() +
   annotate("text", x = 3.85, y = pad_rows + 0.85, label = "log2 FC", size = 2.2) +
   scale_fill_manual(values = COL_TYPE, name = NULL) +
   scale_x_continuous(limits = c(-5.4, 4.7), breaks = seq(-5, 0, 1), expand = c(0, 0)) +
-  scale_y_continuous(limits = c(-0.35, pad_rows + 1.15), expand = c(0, 0), breaks = d$y, labels = function(x) parse(text = d$math[match(x, d$y)])) +
+  scale_y_continuous(limits = c(-0.35, pad_rows + 1.15), expand = c(0, 0), breaks = d$y, labels = d$name) +
   labs(x = "log10(mean relative abundance, %)", y = NULL) +
   coord_cartesian(clip = "off") +
   theme_fig + theme(axis.line.x = element_blank(), axis.ticks.x = element_blank(), legend.position = "bottom", legend.key.size = unit(3, "mm"),
@@ -74,6 +66,7 @@ fig3 <- ggplot() +
   annotate("segment", x = -5.4, xend = 1.3, y = 0, yend = 0, linewidth = 0.3, colour = "black") +
   annotate("segment", x = seq(-5, 0, 1), xend = seq(-5, 0, 1), y = 0, yend = -0.22, linewidth = 0.3, colour = "black")
 
-grDevices::cairo_pdf(output, width = 95 / 25.4, height = 72 / 25.4)
+grDevices::pdf(output, width = 95 / 25.4, height = 72 / 25.4,
+               encoding = "WinAnsi.enc", useDingbats = FALSE)
 tryCatch(print(fig3), finally = grDevices::dev.off())
 message("Saved ", output)
